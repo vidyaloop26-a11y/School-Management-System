@@ -3,7 +3,7 @@ require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
 
 const rawPort = String(process.env.PORT || "5000").split(" ")[0].split("|")[0].trim();
 
-const corsOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000")
+const corsOrigins = (process.env.CORS_ORIGINS || "erp.vidyaloop.com,*")
   .split(",")
   .map((s) => s.trim().replace(/\/+$/, ""))
   .filter(Boolean);
@@ -26,6 +26,8 @@ const env = {
 };
 
 const matchOrigin = (origin, allowed) => {
+  // Bare `*` allows all origins
+  if (allowed === "*") return true;
   if (!allowed.includes("*")) return allowed === origin;
   let a;
   let o;
