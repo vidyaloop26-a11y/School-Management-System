@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Bell, Search, ChevronDown, Menu, LogOut, Building2 } from "lucide-react";
+import { Bell, Search, ChevronDown, Menu, LogOut, Building2, LogIn } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/lib/AuthContext";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import NotificationDropdown, { useNotifications } from "@/components/layout/NotificationDropdown";
@@ -10,6 +12,8 @@ import api from "@/lib/api";
 
 export default function TopBar({ onOpenPalette, onOpenSidebar }) {
   const { user, role, logout } = useRole();
+  const { isDemo } = useAuth();
+  const navigate = useNavigate();
   const isSuperAdmin = role === "superAdmin" || user?.role === "superAdmin";
   const { unread } = useNotifications(25, true);
 
@@ -120,13 +124,20 @@ export default function TopBar({ onOpenPalette, onOpenSidebar }) {
               <DropdownMenuContent align="end" className="min-w-[180px]">
                 <div className="px-3 py-2 border-b border-slate-100">
                   <p className="text-[13px] font-medium text-slate-900 truncate">{user?.name}</p>
-                  <p className="text-[11.5px] text-slate-500 capitalize">{user?.role}</p>
+                  <p className="text-[11.5px] text-slate-500 capitalize">{isDemo ? "Demo mode · read-only" : user?.role}</p>
                 </div>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout} data-testid="logout-btn" className="text-rose-600 focus:text-rose-600">
-                  <LogOut className="h-4 w-4 mr-2" strokeWidth={2} />
-                  Log out
-                </DropdownMenuItem>
+                {isDemo ? (
+                  <DropdownMenuItem onClick={() => navigate("/login")} data-testid="demo-signin-btn" className="text-[#0c6a99] focus:text-[#0c6a99]">
+                    <LogIn className="h-4 w-4 mr-2" strokeWidth={2} />
+                    Sign in to your account
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem onClick={logout} data-testid="logout-btn" className="text-rose-600 focus:text-rose-600">
+                    <LogOut className="h-4 w-4 mr-2" strokeWidth={2} />
+                    Log out
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

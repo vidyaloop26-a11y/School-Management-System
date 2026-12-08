@@ -112,9 +112,11 @@ function visibleKeysFor(user) {
 
 export default function Sidebar({ mobileOpen = false, onClose = () => {} }) {
   useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, isDemo } = useAuth();
 
   const allow = (key) => {
+    // Public demo surfaces every module so visitors can inspect the whole product.
+    if (isDemo) return true;
     if (!user) return false;
     const allowed = visibleKeysFor(user);
     return allowed ? allowed.has(key) : true;
@@ -167,15 +169,25 @@ export default function Sidebar({ mobileOpen = false, onClose = () => {} }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-medium text-slate-800 truncate">{user?.name || "User"}</div>
-              <div className="text-[11px] text-slate-500 truncate capitalize">{user?.role || "guest"}</div>
+              <div className="text-[11px] text-slate-500 truncate capitalize">{isDemo ? "Demo mode" : user?.role || "guest"}</div>
             </div>
-            <button
-              onClick={handleLogout}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
-              aria-label="Logout"
-            >
-              <LogOut className="h-4 w-4" strokeWidth={2} />
-            </button>
+            {isDemo ? (
+              <NavLink
+                to="/login"
+                onClick={onClose}
+                className="text-[11px] font-semibold text-[#0c6a99] hover:text-[#0e7fb1] px-2 py-1.5 rounded-lg hover:bg-white transition shrink-0"
+              >
+                Sign in
+              </NavLink>
+            ) : (
+              <button
+                onClick={handleLogout}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
+                aria-label="Logout"
+              >
+                <LogOut className="h-4 w-4" strokeWidth={2} />
+              </button>
+            )}
           </div>
         </div>
       </aside>

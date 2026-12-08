@@ -4,7 +4,7 @@ import { useAuth, isAdminRole } from "@/lib/AuthContext";
 import { Loader2, Building2 } from "lucide-react";
 
 export function ProtectedRoute({ children, allowedRoles, allowedDuties }) {
-  const { user, isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated, isDemo } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -20,6 +20,9 @@ export function ProtectedRoute({ children, allowedRoles, allowedDuties }) {
       </div>
     );
   }
+
+  // Public demo: every module is browsable, role gates are not applied.
+  if (isDemo) return children;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;

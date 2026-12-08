@@ -1,4 +1,5 @@
 import axios from "axios";
+import { resolveDemoGet, DEMO_LOGIN_MESSAGE } from "./demoData";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
@@ -118,6 +119,94 @@ function normalizeStatusParam(status) {
 }
 
 const api = apiInstance;
+
+// ---------------------------------------------------------------------------
+// Public demo mode
+// ---------------------------------------------------------------------------
+// A visitor without a session can browse every module on seeded demo data, but
+// nothing may be written until they sign in. Read requests are served from the
+// local demo dataset; writes resolve to a 403 that opens the sign-in prompt.
+
+export const isDemoSession = () => {
+  if (typeof window === "undefined") return false;
+  return !localStorage.getItem("accessToken") && !localStorage.getItem("vidyaloop_token");
+};
+
+const DEMO_READONLY_POSTS = [/^\/support\/find-student/];
+
+const demoAdapter = async (config) => {
+  const method = (config.method || "get").toLowerCase();
+  const url = config.url || "";
+
+  // Simulated network latency keeps loading states visible.
+  await new Promise((resolve) => setTimeout(resolve, 60));
+
+  if (method === "get") {
+    return {
+      data: resolveDemoGet(url),
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+      request: {},
+    };
+  }
+
+  if (DEMO_READONLY_POSTS.some((re) => re.test(url.split("?")[0]))) {
+    const body = (() => {
+      try {
+        return typeof config.data === "string" ? JSON.parse(config.data) : config.data || {};
+      } catch {
+        return {};
+      }
+    })();
+    return {
+      data: {
+        found: true,
+        student: {
+          id: "stu-1",
+          admNo: "VLPS0001",
+          name: body.query || "Demo Boy",
+          cls: "8",
+          section: "A",
+          status: "Active",
+        },
+        school: { id: "SCH001", name: "Vidyaloop Public School", code: "VLPS" },
+      },
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+      request: {},
+    };
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("vidyaloop:login-required", { detail: { message: DEMO_LOGIN_MESSAGE } }));
+  }
+
+  const error = new Error(DEMO_LOGIN_MESSAGE);
+  error.isDemoBlocked = true;
+  error.config = config;
+  error.response = {
+    status: 403,
+    statusText: "Forbidden",
+    data: { message: DEMO_LOGIN_MESSAGE, code: "DEMO_READ_ONLY" },
+    headers: {},
+    config,
+  };
+  throw error;
+};
+
+// Attach the demo adapter per request so a real signed-in session always talks
+// to the backend, and /auth/* always reaches the real server.
+apiInstance.interceptors.request.use((config) => {
+  const url = config.url || "";
+  if (isDemoSession() && !url.startsWith("/auth/")) {
+    config.adapter = demoAdapter;
+  }
+  return config;
+});
 
 // Helper API methods attached to Axios instance
 api.getStudents = async (params = {}) => {

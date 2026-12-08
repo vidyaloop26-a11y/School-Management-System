@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth as useAuthQuery, useLogin, useLogout } from "./queries";
 import { setAuthToken } from "./api";
+import { DEMO_USER } from "./demoData";
 
 const AuthContext = createContext(null);
 
@@ -57,8 +58,14 @@ export function AuthProvider({ children }) {
     queryClient.clear();
   }, [logoutMutation, queryClient]);
 
+  // With no signed-in account the app runs in public demo mode: a sample user
+  // keeps the shell and every module renderable, while isAuthenticated stays
+  // false so writes are blocked and /login remains reachable.
+  const isDemo = !user;
   const value = {
-    user,
+    user: user || (isInitialized ? DEMO_USER : null),
+    realUser: user,
+    isDemo: isDemo && isInitialized,
     isLoading: isLoading || !isInitialized,
     isAuthenticated: !!user,
     login,

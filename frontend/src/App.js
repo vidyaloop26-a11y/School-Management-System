@@ -42,6 +42,7 @@ import Inventory from "@/pages/Inventory";
 import Hostel from "@/pages/Hostel";
 import CopyChecking from "@/pages/CopyChecking";
 import { DataStoreProvider } from "@/lib/dataStore";
+import DemoLoginPrompt from "@/components/demo/DemoLoginPrompt";
 import { Toaster } from "@/components/ui/sonner";
 
 function DashboardRouter() {
@@ -53,7 +54,8 @@ function DashboardRouter() {
 }
 
 function FeesGuard({ children }) {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
+  if (isDemo) return children;
   if (!user) return null;
   const isAdmin = user.role === ROLES.SUPER_ADMIN || user.role === ROLES.SCHOOL_ADMIN;
   const isParent = user.role === ROLES.PARENT;
@@ -63,7 +65,8 @@ function FeesGuard({ children }) {
 }
 
 function DutyGuard({ duties, children }) {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
+  if (isDemo) return children;
   if (!user) return null;
   const isAdmin = user.role === ROLES.SUPER_ADMIN || user.role === ROLES.SCHOOL_ADMIN;
   const hasDuty = user.role === ROLES.STAFF && Array.isArray(user.duties) && duties.some((d) => user.duties.includes(d));
@@ -226,6 +229,7 @@ function App() {
         <DataStoreProvider>
           <BrowserRouter>
             <AppRoutes />
+            <DemoLoginPrompt />
           </BrowserRouter>
         </DataStoreProvider>
       </AuthProvider>

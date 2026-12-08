@@ -4,6 +4,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import TopBar from "@/components/layout/TopBar";
 import CommandPalette from "@/components/layout/CommandPalette";
 import RouteSkeleton from "@/components/common/RouteSkeleton";
+import DemoBanner from "@/components/demo/DemoBanner";
 import { useAuth } from "@/lib/AuthContext";
 
 export default function Layout() {
@@ -40,6 +41,7 @@ export default function Layout() {
       <div className="flex-1 min-w-0 flex flex-col h-screen overflow-y-auto">
         <TopBar onOpenPalette={() => setPaletteOpen(true)} onOpenSidebar={() => setSidebarOpen(true)} />
         <main className="flex-1 min-w-0 px-4 py-6 md:px-8 md:py-8 xl:px-12">
+          <DemoBanner />
           {loading ? <RouteSkeleton /> : <Outlet />}
         </main>
       </div>
